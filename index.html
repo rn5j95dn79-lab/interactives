@@ -1,0 +1,492 @@
+
+under_pressure_embed_code.txt
+
+Page
+1
+/
+1
+100%
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Under Pressure — Interactive Ocean Depth Explorer</title>
+<style>
+  :root{
+    --navy: #0B2E4F;
+    --navy-dark: #071D33;
+    --teal: #1C7293;
+    --teal-light: #6FA8C4;
+    --gold: #D4AF37;
+    --gold-light: #E9CD6F;
+    --foam: #EAF2F5;
+    --ink: #142433;
+    --muted: #5C7080;
+    --card: #FFFFFF;
+  }
+  *{ box-sizing: border-box; }
+  html,body{
+    margin:0; padding:0;
+    font-family: Georgia, Cambria, "Times New Roman", serif;
+    background: var(--foam);
+    color: var(--ink);
+  }
+  .sans{ font-family: Calibri, Arial, "Segoe UI", sans-serif; }
+
+  header.hero{
+    position: relative;
+    padding: 3rem 1.5rem 2rem;
+    background: var(--navy-dark);
+    color: white;
+    overflow:hidden;
+  }
+  header.hero .eyebrow{
+    font-family: Calibri, Arial, sans-serif;
+    letter-spacing: 3px;
+    font-size: 0.8rem;
+    color: var(--gold-light);
+    font-weight: bold;
+    text-transform: uppercase;
+  }
+  header.hero h1{
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    margin: 0.3rem 0 0.4rem;
+    font-weight: 700;
+  }
+  header.hero p.sub{
+    font-family: Calibri, Arial, sans-serif;
+    font-style: italic;
+    color: #C8DCE6;
+    font-size: 1.05rem;
+    max-width: 640px;
+    margin: 0;
+  }
+
+  main{
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2.2rem 1.5rem 4rem;
+  }
+
+  section{ margin-bottom: 3.2rem; }
+  section h2{
+    font-size: 1.7rem;
+    color: var(--navy);
+    margin-bottom: 0.25rem;
+  }
+  section .lead{
+    font-family: Calibri, Arial, sans-serif;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 0;
+    margin-bottom: 1.3rem;
+  }
+
+  /* ---------------- DEPTH EXPLORER ---------------- */
+  .explorer{
+    display: grid;
+    grid-template-columns: 1.1fr 1.5fr;
+    gap: 1.8rem;
+    background: var(--navy-dark);
+    border-radius: 16px;
+    padding: 1.8rem;
+    color: white;
+  }
+  @media (max-width: 800px){
+    .explorer{ grid-template-columns: 1fr; }
+  }
+
+  .ocean-column-wrap{
+    position: relative;
+    height: 480px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  #oceanColumn{ width: 100%; height: 100%; display:block; transition: background 0.15s linear; }
+
+  .zone-label{
+    position:absolute; top: 12px; left: 12px;
+    font-family: Calibri, Arial, sans-serif;
+    font-weight: bold; letter-spacing: 1.5px;
+    font-size: 0.75rem;
+    color: white;
+    background: rgba(0,0,0,0.35);
+    padding: 5px 10px;
+    border-radius: 20px;
+  }
+
+  .diver-marker{
+    position: absolute;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 34px; height: 34px;
+    transition: top 0.1s linear;
+  }
+  .diver-marker svg{ width:100%; height:100%; }
+
+  .depth-ticks{
+    position:absolute; right: 8px; top:0; bottom:0;
+    display:flex; flex-direction:column; justify-content: space-between;
+    font-family: Calibri, Arial, sans-serif; font-size: 0.65rem; color: rgba(255,255,255,0.55);
+    padding: 6px 0;
+    pointer-events:none;
+  }
+
+  .controls{ display:flex; flex-direction:column; }
+  .slider-row{ margin: 0.5rem 0 1.4rem; }
+  .slider-row label{
+    font-family: Calibri, Arial, sans-serif; font-size: 0.85rem; color: var(--gold-light); font-weight:bold; letter-spacing:1px;
+    display:block; margin-bottom: 0.5rem;
+  }
+  input[type=range]{
+    width: 100%;
+    -webkit-appearance:none;
+    height: 6px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #6FA8C4, #0B2E4F);
+    outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width: 22px; height:22px; border-radius:50%;
+    background: var(--gold);
+    border: 3px solid white;
+    cursor:pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  }
+  input[type=range]::-moz-range-thumb{
+    width: 22px; height:22px; border-radius:50%;
+    background: var(--gold);
+    border: 3px solid white;
+    cursor:pointer;
+  }
+
+  .stat-grid{
+    display:grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;
+    margin-bottom: 1.2rem;
+  }
+  .stat-card{
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+  }
+  .stat-card .label{ font-family: Calibri, Arial, sans-serif; font-size:0.7rem; letter-spacing:1px; color: var(--teal-light); font-weight:bold; text-transform:uppercase; }
+  .stat-card .value{ font-size: 1.6rem; font-weight:bold; margin-top: 0.15rem; color: white; }
+  .stat-card .unit{ font-family: Calibri, Arial, sans-serif; font-size: 0.75rem; color: #C8DCE6; }
+
+  .zone-desc{
+    font-family: Calibri, Arial, sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: #DCE9EF;
+    background: rgba(255,255,255,0.06);
+    border-left: 3px solid var(--gold);
+    padding: 0.8rem 1rem;
+    border-radius: 0 8px 8px 0;
+  }
+
+  /* ---------------- SWIM BLADDER ---------------- */
+  .bladder-wrap{
+    display:grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;
+  }
+  @media (max-width: 800px){ .bladder-wrap{ grid-template-columns: 1fr; } }
+  .bladder-btn{
+    font-family: Calibri, Arial, sans-serif;
+    font-weight:bold; font-size: 0.85rem; letter-spacing: 0.5px;
+    padding: 0.7rem 1rem;
+    border-radius: 8px;
+    border: 2px solid var(--teal);
+    background: white;
+    color: var(--navy);
+    cursor:pointer;
+    transition: all 0.15s ease;
+  }
+  .bladder-btn.active{ background: var(--teal); color:white; }
+  .bladder-stage{
+    background: var(--card);
+    border: 1px solid #E4E9ED;
+    border-radius: 12px;
+    padding: 1.4rem;
+    text-align:center;
+  }
+  #fishCanvasWrap{ height: 150px; display:flex; align-items:center; justify-content:center; }
+  .bladder-caption{
+    font-family: Calibri, Arial, sans-serif;
+    font-size: 0.9rem; color: var(--ink); margin-top: 0.8rem; min-height: 70px;
+  }
+
+  /* ---------------- QUICK CHECK ---------------- */
+  .quiz-item{
+    background: var(--card);
+    border: 1px solid #E4E9ED;
+    border-radius: 12px;
+    padding: 1.1rem 1.3rem;
+    margin-bottom: 1rem;
+  }
+  .quiz-item p.q{ font-weight:bold; margin: 0 0 0.7rem; font-size: 1.02rem; }
+  .quiz-options{ display:flex; gap: 0.6rem; flex-wrap:wrap; margin-bottom: 0.6rem; }
+  .quiz-btn{
+    font-family: Calibri, Arial, sans-serif;
+    font-size: 0.85rem;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    border: 2px solid var(--teal);
+    background: white;
+    color: var(--navy);
+    cursor:pointer;
+  }
+  .quiz-btn.correct{ background:#1C7293; color:white; border-color:#1C7293; }
+  .quiz-btn.incorrect{ background:#c65b5b; color:white; border-color:#c65b5b; }
+  .quiz-feedback{
+    font-family: Calibri, Arial, sans-serif;
+    font-size: 0.88rem;
+    color: var(--muted);
+    display:none;
+  }
+
+  footer{
+    text-align:center;
+    font-family: Calibri, Arial, sans-serif;
+    color: var(--muted);
+    font-size: 0.8rem;
+    padding: 1.5rem;
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="eyebrow">OCEANOGRAPHY · INTERACTIVE COMPANION</div>
+  <h1>Under Pressure</h1>
+  <p class="sub">Drag the slider, watch the numbers move — explore how depth changes everything about the ocean.</p>
+</header>
+
+<main>
+
+  <section>
+    <h2>Descend Through the Water Column</h2>
+    <p class="lead">Move the slider to send the diver down. Watch pressure, atmospheres, and ocean zone update as you go.</p>
+
+    <div class="explorer">
+      <div>
+        <div class="ocean-column-wrap">
+          <canvas id="oceanColumn"></canvas>
+          <div class="zone-label" id="zoneLabel">SUNLIT ZONE</div>
+          <div class="diver-marker" id="diverMarker" style="top:4%;">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="11" fill="#D4AF37" stroke="white" stroke-width="2"/>
+              <circle cx="12" cy="10" r="3" fill="#071D33"/>
+              <rect x="8" y="13" width="8" height="5" rx="2" fill="#071D33"/>
+            </svg>
+          </div>
+          <div class="depth-ticks" id="depthTicks"></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="slider-row">
+          <label for="depthSlider" class="sans">DEPTH: <span id="depthReadout">0</span> FEET</label>
+          <input type="range" id="depthSlider" min="0" max="36000" value="0" step="1">
+        </div>
+
+        <div class="stat-grid sans">
+          <div class="stat-card">
+            <div class="label">Total Pressure</div>
+            <div class="value" id="atmValue">1.0</div>
+            <div class="unit">atmospheres</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Pounds per sq. inch</div>
+            <div class="value" id="psiValue">14.7</div>
+            <div class="unit">psi</div>
+          </div>
+        </div>
+
+        <div class="zone-desc" id="zoneDesc">
+          At the surface, you're only feeling the weight of the atmosphere above you — about 14.7 psi. This is the sunlit zone, where sunlight reaches all the way to the bottom.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The Swim Bladder Under Pressure</h2>
+    <p class="lead">Click a scenario to see how a fish's swim bladder responds — and why speed matters.</p>
+
+    <div class="bladder-wrap">
+      <button class="bladder-btn active" data-stage="depth">AT DEPTH</button>
+      <button class="bladder-btn" data-stage="slow">RISING SLOWLY</button>
+      <button class="bladder-btn" data-stage="fast">PULLED UP FAST</button>
+    </div>
+
+    <div class="bladder-stage" style="margin-top:1rem;">
+      <div id="fishCanvasWrap">
+        <svg width="260" height="120" viewBox="0 0 260 120">
+          <polygon points="10,60 45,40 45,80" fill="#6FA8C4"/>
+          <ellipse cx="140" cy="60" rx="100" ry="38" fill="#6FA8C4"/>
+          <ellipse id="bladderShape" cx="140" cy="60" rx="18" ry="14" fill="#0B2E4F" stroke="white" stroke-width="2" style="transition: all 0.35s ease;"/>
+        </svg>
+      </div>
+      <div class="bladder-caption sans" id="bladderCaption">
+        High pressure compresses the gas-filled swim bladder to a small, stable size that keeps the fish neutrally buoyant.
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Quick Check: Direct or Inverse?</h2>
+    <p class="lead">Classify each relationship, then check your answer.</p>
+
+    <div id="quizContainer"></div>
+  </section>
+
+</main>
+
+<footer>Oceanography &middot; Unit: Pressure &amp; Depth &middot; Interactive Companion</footer>
+
+<script>
+// ---------------- OCEAN COLUMN ----------------
+const zones = [
+  { name: "SUNLIT ZONE", max: 656, color1: "#7EC8E3", color2: "#3E8FB0",
+    desc: "At the surface, you're only feeling the weight of the atmosphere above you — about 14.7 psi. This is the sunlit zone, where sunlight reaches all the way to the bottom." },
+  { name: "TWILIGHT ZONE", max: 3280, color1: "#1C6B8C", color2: "#0E3B54",
+    desc: "Sunlight is fading fast here. Pressure keeps climbing steadily — every 33 feet adds another full atmosphere on top of what's already pressing down." },
+  { name: "MIDNIGHT ZONE", max: 13000, color1: "#0B2E4F", color2: "#061726",
+    desc: "No sunlight reaches this deep. Pressure is now hundreds of times what it is at the surface — organisms here are built with bodies suited only for this crushing environment." },
+  { name: "ABYSSAL ZONE", max: 20000, color1: "#050F1A", color2: "#02070C",
+    desc: "Near-freezing water and immense pressure define this zone. Very little life survives the transition between here and the surface." },
+  { name: "HADAL ZONE (TRENCHES)", max: 36000, color1: "#02060B", color2: "#000000",
+    desc: "The deepest points in the ocean, like the Mariana Trench. Pressure here reaches roughly 7 tons per square inch — enough to lower water's freezing point without changing its volume." },
+];
+
+const canvas = document.getElementById('oceanColumn');
+const wrap = canvas.parentElement;
+function sizeCanvas(){
+  canvas.width = wrap.clientWidth;
+  canvas.height = wrap.clientHeight;
+  drawColumn();
+}
+function drawColumn(){
+  const ctx = canvas.getContext('2d');
+  const g = ctx.createLinearGradient(0,0,0,canvas.height);
+  g.addColorStop(0, "#8FD3EE");
+  g.addColorStop(0.15, "#3E8FB0");
+  g.addColorStop(0.35, "#1C6B8C");
+  g.addColorStop(0.55, "#0E3B54");
+  g.addColorStop(0.75, "#0B2E4F");
+  g.addColorStop(0.9, "#050F1A");
+  g.addColorStop(1, "#000000");
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,canvas.width, canvas.height);
+}
+window.addEventListener('resize', sizeCanvas);
+
+// depth ticks
+const tickMarks = [0, 656, 3280, 13000, 20000, 36000];
+const tickWrap = document.getElementById('depthTicks');
+tickMarks.forEach((t,i)=>{
+  const d = document.createElement('div');
+  d.textContent = t.toLocaleString() + " ft";
+  tickWrap.appendChild(d);
+});
+
+const slider = document.getElementById('depthSlider');
+const depthReadout = document.getElementById('depthReadout');
+const atmValue = document.getElementById('atmValue');
+const psiValue = document.getElementById('psiValue');
+const zoneLabel = document.getElementById('zoneLabel');
+const zoneDesc = document.getElementById('zoneDesc');
+const diverMarker = document.getElementById('diverMarker');
+
+function update(){
+  const depth = parseInt(slider.value, 10);
+  depthReadout.textContent = depth.toLocaleString();
+
+  const atm = 1 + depth/33;
+  atmValue.textContent = atm.toFixed(1);
+  psiValue.textContent = (atm*14.7).toFixed(1);
+
+  let zone = zones[zones.length-1];
+  for(const z of zones){ if(depth <= z.max){ zone = z; break; } }
+  zoneLabel.textContent = zone.name;
+  zoneDesc.textContent = zone.desc;
+
+  const pct = Math.min(depth/36000, 1);
+  diverMarker.style.top = (4 + pct*92) + "%";
+}
+slider.addEventListener('input', update);
+sizeCanvas();
+update();
+
+// ---------------- SWIM BLADDER ----------------
+const bladderShape = document.getElementById('bladderShape');
+const bladderCaption = document.getElementById('bladderCaption');
+const bladderBtns = document.querySelectorAll('.bladder-btn');
+const stages = {
+  depth: { rx: 18, ry: 14, fill: "#0B2E4F",
+    caption: "High pressure compresses the gas-filled swim bladder to a small, stable size that keeps the fish neutrally buoyant." },
+  slow: { rx: 30, ry: 22, fill: "#1C7293",
+    caption: "As pressure drops, the swim bladder naturally expands. A fish rising slowly can adjust its gas levels gradually to stay balanced." },
+  fast: { rx: 44, ry: 32, fill: "#D4AF37",
+    caption: "A rapid trip to the surface doesn't give the bladder time to adjust — it can overexpand, sometimes pushing the eyes and organs out of place." },
+};
+bladderBtns.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    bladderBtns.forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const s = stages[btn.dataset.stage];
+    bladderShape.setAttribute('rx', s.rx);
+    bladderShape.setAttribute('ry', s.ry);
+    bladderShape.setAttribute('fill', s.fill);
+    bladderCaption.textContent = s.caption;
+  });
+});
+
+// ---------------- QUICK CHECK ----------------
+const quizData = [
+  { q: "As depth increases, pressure increases.", answer: "direct" },
+  { q: "As depth increases, light availability decreases.", answer: "inverse" },
+  { q: "As depth increases, water density increases.", answer: "direct" },
+  { q: "As depth increases, water temperature decreases.", answer: "inverse" },
+];
+const quizContainer = document.getElementById('quizContainer');
+quizData.forEach((item, idx)=>{
+  const div = document.createElement('div');
+  div.className = 'quiz-item';
+  div.innerHTML = `
+    <p class="q">${idx+1}. ${item.q}</p>
+    <div class="quiz-options">
+      <button class="quiz-btn sans" data-choice="direct">Direct Relationship</button>
+      <button class="quiz-btn sans" data-choice="inverse">Inverse Relationship</button>
+    </div>
+    <div class="quiz-feedback sans"></div>
+  `;
+  quizContainer.appendChild(div);
+
+  const buttons = div.querySelectorAll('.quiz-btn');
+  const feedback = div.querySelector('.quiz-feedback');
+  buttons.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      buttons.forEach(b=>{ b.classList.remove('correct','incorrect'); b.disabled = true; });
+      if(btn.dataset.choice === item.answer){
+        btn.classList.add('correct');
+        feedback.textContent = "Correct! " + (item.answer === 'direct'
+          ? "Both values move the same direction as depth increases."
+          : "The two values move in opposite directions as depth increases.");
+      } else {
+        btn.classList.add('incorrect');
+        buttons.forEach(b=>{ if(b.dataset.choice === item.answer) b.classList.add('correct'); });
+        feedback.textContent = "Not quite — the correct answer is " + (item.answer === 'direct' ? "Direct Relationship." : "Inverse Relationship.");
+      }
+      feedback.style.display = 'block';
+    });
+  });
+});
+</script>
+
+</body>
+</html>
+Displaying under_pressure_embed_code.txt.
